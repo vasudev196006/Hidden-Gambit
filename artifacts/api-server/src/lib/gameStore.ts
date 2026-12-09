@@ -56,6 +56,8 @@ export async function saveGame(game: Game): Promise<Game> {
         status: game.status,
         fen: game.fen,
         turn: game.turn,
+        whitePlayerId: game.whitePlayerId,
+        whitePlayerName: game.whitePlayerName,
         blackPlayerId: game.blackPlayerId,
         blackPlayerName: game.blackPlayerName,
         whiteImpostorSquare: game.whiteImpostorSquare,
@@ -72,6 +74,11 @@ export async function saveGame(game: Game): Promise<Game> {
         penaltyTargetColor: game.penaltyTargetColor,
         moveCount: game.moveCount,
         moveHistory: game.moveHistory,
+        timeControl: game.timeControl,
+        whiteTimeMs: game.whiteTimeMs,
+        blackTimeMs: game.blackTimeMs,
+        turnStartedAt: game.turnStartedAt,
+        rematchRequestedBy: game.rematchRequestedBy,
         updatedAt: new Date(),
       })
       .where(eq(gamesTable.id, game.id))

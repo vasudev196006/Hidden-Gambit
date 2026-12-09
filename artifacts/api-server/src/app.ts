@@ -7,6 +7,7 @@ import { logger } from "./lib/logger";
 import { securityHeaders, getCorsOptions } from "./middlewares/security";
 
 const app: Express = express();
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(securityHeaders);
 

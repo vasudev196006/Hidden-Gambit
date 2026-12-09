@@ -1,4 +1,5 @@
 import type { Server as SocketServer, Socket } from "socket.io";
+import { Chess } from "chess.js";
 import { getGame, saveGame } from "../lib/gameStore";
 import {
   applyStandardMove,
@@ -545,7 +546,6 @@ export function registerGameSocket(io: SocketServer): void {
         return;
       }
 
-      const Chess = require("chess.js").Chess; // Import inside or rely on top level imports
       const chess = new Chess(game.fen);
       const piece = chess.get(square as any);
       const penalizedColor = game.penaltyTargetColor as "white" | "black";
