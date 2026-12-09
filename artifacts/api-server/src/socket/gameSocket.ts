@@ -17,6 +17,9 @@ import {
   switchFenTurn,
 } from "../lib/gameEngine";
 import { logger } from "../lib/logger";
+import { isSocketRateLimited } from "../middlewares/security";
+
+const ALLOWED_EMOTES = new Set(["🤔", "😈", "🔍", "💥", "🎯", "😱", "👑", "🤝"]);
 
 export function buildGameState(game: any, requestingPlayerId?: string) {
   const isWhite = requestingPlayerId === game.whitePlayerId;
@@ -93,20 +96,31 @@ export function registerGameSocket(io: SocketServer): void {
   io.on("connection", (socket: Socket) => {
     logger.info({ socketId: socket.id }, "Socket connected");
 
-    socket.on("joinRoom", async ({ gameId, playerId }: { gameId: string; playerId: string }) => {
+    socket.on("joinRoom", async ({ gameId, playerId }: { gameId: string; playerId: string | null }) => {
+      if (!gameId || typeof gameId !== "string") {
+        socket.emit("error", { message: "Invalid game ID" });
+        return;
+      }
       const game = await getGame(gameId);
       if (!game) {
         socket.emit("error", { message: "Game not found" });
         return;
       }
+
+      // Only bind playerId if it matches an actual player in this game; otherwise treat as spectator (null)
+      const verifiedPlayerId =
+        playerId && (playerId === game.whitePlayerId || playerId === game.blackPlayerId)
+          ? playerId
+          : null;
+
       socket.join(gameId);
       socket.data.gameId = gameId;
-      socket.data.playerId = playerId;
+      socket.data.playerId = verifiedPlayerId;
 
       // Broadcast updated state to EVERY socket in the room (not just the joiner).
       // This is what wakes up Player 1 when Player 2 connects after a REST join.
       const roomSockets = await io.in(gameId).fetchSockets();
-      logger.info({ gameId, playerId, roomSize: roomSockets.length }, "Player joined room — broadcasting to all");
+      logger.info({ gameId, roomSize: roomSockets.length, isSpectator: !verifiedPlayerId }, "Player joined room — broadcasting to all");
       for (const s of roomSockets) {
         s.emit("gameState", buildGameState(game, s.data.playerId));
       }
@@ -125,6 +139,10 @@ export function registerGameSocket(io: SocketServer): void {
       to: string;
       promotion?: string;
     }) => {
+      if (isSocketRateLimited(socket.id, "makeMove", 15, 5000)) {
+        socket.emit("moveError", { message: "Too many move requests. Please slow down." });
+        return;
+      }
       const auth = getAuthorizedPlayerId(socket, rawPlayerId);
       if (auth.error || !auth.playerId) {
         socket.emit("moveError", { message: auth.error });
@@ -215,7 +233,7 @@ export function registerGameSocket(io: SocketServer): void {
 
       const saved = await saveGame(game);
       // Always broadcast with each socket's own playerId so myColor is never wrong
-      const sockets = await io.in(gameId).fetchSockets();
+      const sockets = await io.in(effectiveGameId).fetchSockets();
       for (const s of sockets) {
         s.emit("gameState", buildGameState(saved, s.data.playerId));
       }
@@ -234,6 +252,10 @@ export function registerGameSocket(io: SocketServer): void {
       toSquare: string;
       moveType: "knight" | "bishop";
     }) => {
+      if (isSocketRateLimited(socket.id, "activateImpostor", 10, 5000)) {
+        socket.emit("moveError", { message: "Too many requests. Please slow down." });
+        return;
+      }
       const auth = getAuthorizedPlayerId(socket, rawPlayerId);
       if (auth.error || !auth.playerId) {
         socket.emit("moveError", { message: auth.error });
@@ -345,7 +367,7 @@ export function registerGameSocket(io: SocketServer): void {
       }
 
       const saved = await saveGame(game);
-      const sockets = await io.in(gameId).fetchSockets();
+      const sockets = await io.in(effectiveGameId).fetchSockets();
       for (const s of sockets) {
         s.emit("gameState", buildGameState(saved, s.data.playerId));
       }
@@ -360,6 +382,10 @@ export function registerGameSocket(io: SocketServer): void {
       playerId: string;
       suspectSquare: string;
     }) => {
+      if (isSocketRateLimited(socket.id, "investigate", 10, 5000)) {
+        socket.emit("moveError", { message: "Too many requests. Please slow down." });
+        return;
+      }
       const auth = getAuthorizedPlayerId(socket, rawPlayerId);
       if (auth.error || !auth.playerId) {
         socket.emit("moveError", { message: auth.error });
@@ -467,7 +493,7 @@ export function registerGameSocket(io: SocketServer): void {
       game.moveHistory = history as any;
 
       const saved = await saveGame(game);
-      const sockets = await io.in(gameId).fetchSockets();
+      const sockets = await io.in(effectiveGameId).fetchSockets();
       for (const s of sockets) {
         s.emit("gameState", buildGameState(saved, s.data.playerId));
       }
@@ -482,6 +508,10 @@ export function registerGameSocket(io: SocketServer): void {
       playerId: string;
       square: string;
     }) => {
+      if (isSocketRateLimited(socket.id, "selectPenalty", 10, 5000)) {
+        socket.emit("moveError", { message: "Too many requests. Please slow down." });
+        return;
+      }
       const auth = getAuthorizedPlayerId(socket, rawPlayerId);
       if (auth.error || !auth.playerId) {
         socket.emit("moveError", { message: auth.error });
@@ -548,7 +578,7 @@ export function registerGameSocket(io: SocketServer): void {
       game.moveHistory = history as any;
 
       const saved = await saveGame(game);
-      const sockets = await io.in(gameId).fetchSockets();
+      const sockets = await io.in(effectiveGameId).fetchSockets();
       for (const s of sockets) {
         s.emit("gameState", buildGameState(saved, s.data.playerId));
       }
@@ -575,13 +605,15 @@ export function registerGameSocket(io: SocketServer): void {
       game.lastEvent = `${isWhite ? "White" : "Black"} resigned.`;
 
       const saved = await saveGame(game);
-      const sockets = await io.in(gameId).fetchSockets();
+      const sockets = await io.in(effectiveGameId).fetchSockets();
       for (const s of sockets) {
         s.emit("gameState", buildGameState(saved, s.data.playerId));
       }
     });
 
     socket.on("sendEmote", async ({ gameId, playerId: rawPlayerId, emote }: { gameId: string; playerId: string; emote: string }) => {
+      if (isSocketRateLimited(socket.id, "sendEmote", 5, 5000)) return;
+      if (typeof emote !== "string" || !ALLOWED_EMOTES.has(emote)) return;
       const auth = getAuthorizedPlayerId(socket, rawPlayerId);
       if (auth.error || !auth.playerId) return;
       const playerId = auth.playerId;

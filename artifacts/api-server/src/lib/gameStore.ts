@@ -1,10 +1,33 @@
 import { db, gamesTable } from "@workspace/db";
-import { eq, or } from "drizzle-orm";
+import { eq, or, and } from "drizzle-orm";
 import type { Game } from "@workspace/db";
 import { logger } from "./logger";
 
-// In-memory cache for active games (acts as zero-downtime fallback if DB is offline/paused)
+// Bounded in-memory cache for active games (acts as zero-downtime fallback if DB is offline/paused)
+const MAX_CACHED_GAMES = 500;
+const FINISHED_TTL_MS = 30 * 60 * 1000; // 30 minutes
 const gameCache = new Map<string, Game>();
+
+function setCachedGame(game: Game): void {
+  if (gameCache.has(game.id)) {
+    gameCache.delete(game.id);
+  } else if (gameCache.size >= MAX_CACHED_GAMES) {
+    const oldestKey = gameCache.keys().next().value;
+    if (oldestKey) gameCache.delete(oldestKey);
+  }
+  gameCache.set(game.id, game);
+}
+
+// Periodically evict finished games past TTL to prevent unbounded memory growth
+setInterval(() => {
+  const cutoff = Date.now() - FINISHED_TTL_MS;
+  for (const [id, game] of gameCache.entries()) {
+    const updatedMs = game.updatedAt ? new Date(game.updatedAt).getTime() : 0;
+    if (game.status === "finished" && updatedMs > 0 && updatedMs < cutoff) {
+      gameCache.delete(id);
+    }
+  }
+}, 5 * 60 * 1000).unref();
 
 export async function getGame(gameId: string): Promise<Game | null> {
   if (gameCache.has(gameId)) {
@@ -13,7 +36,7 @@ export async function getGame(gameId: string): Promise<Game | null> {
   try {
     const [game] = await db.select().from(gamesTable).where(eq(gamesTable.id, gameId));
     if (game) {
-      gameCache.set(gameId, game);
+      setCachedGame(game);
     }
     return game ?? null;
   } catch (err: any) {
@@ -24,7 +47,7 @@ export async function getGame(gameId: string): Promise<Game | null> {
 
 export async function saveGame(game: Game): Promise<Game> {
   // Always update in-memory cache first
-  gameCache.set(game.id, game);
+  setCachedGame(game);
 
   try {
     const [updated] = await db
@@ -55,7 +78,7 @@ export async function saveGame(game: Game): Promise<Game> {
       .returning();
 
     if (updated) {
-      gameCache.set(updated.id, updated);
+      setCachedGame(updated);
       return updated;
     }
   } catch (err: any) {
@@ -104,7 +127,7 @@ export async function createGameRecord(gameData: {
     updatedAt: new Date(),
   };
 
-  gameCache.set(newGame.id, newGame);
+  setCachedGame(newGame);
 
   try {
     const [created] = await db
@@ -119,7 +142,7 @@ export async function createGameRecord(gameData: {
       .returning();
 
     if (created) {
-      gameCache.set(created.id, created);
+      setCachedGame(created);
       return created;
     }
   } catch (err: any) {
@@ -137,12 +160,47 @@ export async function listActiveGames(): Promise<Game[]> {
       .where(or(eq(gamesTable.status, "waiting"), eq(gamesTable.status, "active")));
 
     for (const g of games) {
-      gameCache.set(g.id, g);
+      setCachedGame(g);
     }
     return games;
   } catch (err: any) {
     logger.warn({ error: err.message }, "Database list query failed, returning in-memory active games");
     return Array.from(gameCache.values()).filter(g => g.status === "waiting" || g.status === "active");
+  }
+}
+
+export async function joinGameAtomic(
+  gameId: string,
+  blackPlayerId: string,
+  blackPlayerName: string
+): Promise<Game | null> {
+  try {
+    const [updated] = await db
+      .update(gamesTable)
+      .set({
+        blackPlayerId,
+        blackPlayerName,
+        status: "selecting",
+        updatedAt: new Date(),
+      })
+      .where(and(eq(gamesTable.id, gameId), eq(gamesTable.status, "waiting")))
+      .returning();
+
+    if (updated) {
+      setCachedGame(updated);
+      return updated;
+    }
+    return null;
+  } catch (err: any) {
+    logger.warn({ gameId, error: err.message }, "Database atomic join failed, falling back to in-memory check");
+    const cached = gameCache.get(gameId);
+    if (!cached || cached.status !== "waiting") return null;
+    cached.blackPlayerId = blackPlayerId;
+    cached.blackPlayerName = blackPlayerName;
+    cached.status = "selecting" as any;
+    cached.updatedAt = new Date();
+    setCachedGame(cached);
+    return cached;
   }
 }
 

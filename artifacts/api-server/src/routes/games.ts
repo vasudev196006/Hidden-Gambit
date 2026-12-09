@@ -1,7 +1,6 @@
 import { Router, type IRouter } from "express";
+import crypto from "node:crypto";
 import type { Server as SocketServer } from "socket.io";
-import { db, gamesTable } from "@workspace/db";
-import { eq, or } from "drizzle-orm";
 import {
   CreateGameBody,
   JoinGameParams,
@@ -10,22 +9,35 @@ import {
   SetImpostorBody,
   GetGameParams,
 } from "@workspace/api-zod";
-import { getGame, saveGame, createGameRecord, listActiveGames } from "../lib/gameStore";
+import { getGame, saveGame, createGameRecord, listActiveGames, joinGameAtomic } from "../lib/gameStore";
 import { isValidImpostorSelection } from "../lib/gameEngine";
 import { buildGameState } from "../socket/gameSocket";
-import { logger } from "../lib/logger";
+import { createRateLimiter } from "../middlewares/security";
 
 const router: IRouter = Router();
 
+const ALLOWED_TIME_CONTROLS = new Set(["none", "3m", "5m", "10m", "60s_turn"]);
+const ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
 function generateId(): string {
-  return Math.random().toString(36).slice(2, 8).toUpperCase();
+  const bytes = crypto.randomBytes(8);
+  let id = "";
+  for (let i = 0; i < 8; i++) {
+    id += ID_ALPHABET[bytes[i] % ID_ALPHABET.length];
+  }
+  return id;
 }
 
 function generatePlayerId(): string {
   return crypto.randomUUID();
 }
 
-router.get("/games", async (req, res): Promise<void> => {
+const listLimiter = createRateLimiter({ windowMs: 60_000, max: 120, keyPrefix: "games-list" });
+const createLimiter = createRateLimiter({ windowMs: 60_000, max: 20, keyPrefix: "games-create" });
+const joinLimiter = createRateLimiter({ windowMs: 60_000, max: 20, keyPrefix: "games-join" });
+const impostorLimiter = createRateLimiter({ windowMs: 60_000, max: 30, keyPrefix: "games-impostor" });
+
+router.get("/games", listLimiter, async (req, res): Promise<void> => {
   try {
     const rawPlayerId = typeof req.query["playerId"] === "string" ? req.query["playerId"] : undefined;
     if (!rawPlayerId) {
@@ -48,11 +60,12 @@ router.get("/games", async (req, res): Promise<void> => {
     );
   } catch (err: any) {
     req.log.error(err, "Failed to query games");
-    res.status(500).json({ error: err.message });
+    const message = process.env["NODE_ENV"] === "production" ? "Internal server error" : err.message;
+    res.status(500).json({ error: message });
   }
 });
 
-router.post("/games", async (req, res): Promise<void> => {
+router.post("/games", createLimiter, async (req, res): Promise<void> => {
   const parsed = CreateGameBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -62,7 +75,8 @@ router.post("/games", async (req, res): Promise<void> => {
   const gameId = generateId();
   const playerId = generatePlayerId();
 
-  const timeControl = (req.body as any)?.timeControl || "none";
+  const rawTimeControl = typeof (req.body as any)?.timeControl === "string" ? (req.body as any).timeControl : "none";
+  const timeControl = ALLOWED_TIME_CONTROLS.has(rawTimeControl) ? rawTimeControl : "none";
 
   const game = await createGameRecord({
     id: gameId,
@@ -72,7 +86,7 @@ router.post("/games", async (req, res): Promise<void> => {
     timeControl,
   });
 
-  req.log.info({ gameId, playerId, timeControl }, "Game created");
+  req.log.info({ gameId, timeControl }, "Game created");
 
   res.status(201).json({
     gameId: game.id,
@@ -81,7 +95,7 @@ router.post("/games", async (req, res): Promise<void> => {
   });
 });
 
-router.get("/games/:id", async (req, res): Promise<void> => {
+router.get("/games/:id", listLimiter, async (req, res): Promise<void> => {
   const params = GetGameParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -106,7 +120,7 @@ router.get("/games/:id", async (req, res): Promise<void> => {
   res.json(buildGameState(game, requestingPlayerId));
 });
 
-router.post("/games/:id/join", async (req, res): Promise<void> => {
+router.post("/games/:id/join", joinLimiter, async (req, res): Promise<void> => {
   const params = JoinGameParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -119,26 +133,25 @@ router.post("/games/:id/join", async (req, res): Promise<void> => {
     return;
   }
 
-  const game = await getGame(params.data.id);
-  if (!game) {
+  const existing = await getGame(params.data.id);
+  if (!existing) {
     res.status(404).json({ error: "Game not found" });
     return;
   }
 
-  if (game.status !== "waiting") {
+  if (existing.status !== "waiting") {
     res.status(400).json({ error: "Game is not available to join" });
     return;
   }
 
   const playerId = generatePlayerId();
+  const saved = await joinGameAtomic(params.data.id, playerId, parsed.data.playerName);
+  if (!saved) {
+    res.status(400).json({ error: "Game is not available to join" });
+    return;
+  }
 
-  game.blackPlayerId = playerId;
-  game.blackPlayerName = parsed.data.playerName;
-  game.status = "selecting";
-
-  const saved = await saveGame(game);
-
-  req.log.info({ gameId: game.id, playerId }, "Player joined game");
+  req.log.info({ gameId: saved.id }, "Player joined game");
 
   res.json({
     gameId: saved.id,
@@ -147,7 +160,7 @@ router.post("/games/:id/join", async (req, res): Promise<void> => {
   });
 });
 
-router.post("/games/:id/impostor", async (req, res): Promise<void> => {
+router.post("/games/:id/impostor", impostorLimiter, async (req, res): Promise<void> => {
   const params = SetImpostorParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -218,7 +231,7 @@ router.post("/games/:id/impostor", async (req, res): Promise<void> => {
 
   const saved = await saveGame(game);
 
-  req.log.info({ gameId: game.id, playerId, pawnSquare, bothReady }, "Impostor selected");
+  req.log.info({ gameId: game.id, bothReady }, "Impostor selected");
 
   // Emit personalized game state to every socket in the room so both players
   // immediately see the transition (selecting → active) without waiting for a poll

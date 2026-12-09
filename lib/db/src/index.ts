@@ -25,9 +25,6 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Disable strict TLS unauthorized rejection for cloud pooled Postgres (Supabase/AWS)
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-
 const isLocalhost = process.env.DATABASE_URL.includes("localhost") || process.env.DATABASE_URL.includes("127.0.0.1");
 
 export const pool = new Pool({

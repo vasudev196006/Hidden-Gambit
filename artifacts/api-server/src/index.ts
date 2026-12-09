@@ -4,6 +4,7 @@ import { Server as SocketServer } from "socket.io";
 import app from "./app";
 import { logger } from "./lib/logger";
 import { registerGameSocket } from "./socket/gameSocket";
+import { getCorsOptions } from "./middlewares/security";
 
 const rawPort = process.env["PORT"];
 
@@ -19,10 +20,7 @@ if (Number.isNaN(port) || port <= 0) {
 const httpServer = createServer(app);
 
 const io = new SocketServer(httpServer, {
-  cors: {
-    origin: "*",
-    methods: ["GET", "POST"],
-  },
+  cors: getCorsOptions(),
   transports: ["websocket", "polling"],
 });
 

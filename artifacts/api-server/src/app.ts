@@ -4,8 +4,11 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { securityHeaders, getCorsOptions } from "./middlewares/security";
 
 const app: Express = express();
+app.disable("x-powered-by");
+app.use(securityHeaders);
 
 app.use(
   pinoHttp({
@@ -26,7 +29,7 @@ app.use(
     },
   }),
 );
-app.use(cors());
+app.use(cors(getCorsOptions()));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
