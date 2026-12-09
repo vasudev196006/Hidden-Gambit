@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, User, Trophy, Flame, Target, ShieldCheck, Edit2, Check, UserCheck } from "lucide-react";
+import { X, UserRound, VenetianMask, Trophy, Flame, Target, ShieldCheck, Edit2, Check, UserCheck } from "lucide-react";
 import { getStoredProfile, updateProfileName, PlayerProfile } from "@/lib/playerProfile";
 
 interface ProfileDossierModalProps {
@@ -37,7 +37,7 @@ export const ProfileDossierModal: React.FC<ProfileDossierModalProps> = ({ onClos
         {/* Header */}
         <div className="p-4 bg-[#111116] border-b border-neutral-800/80 flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
-            <User className="w-5 h-5 text-red-500" />
+            <UserRound className="w-5 h-5 text-red-500" />
             <h2 className="font-tech font-bold text-base text-neutral-100 uppercase tracking-widest">
               PLAYER PROFILE
             </h2>
@@ -54,12 +54,8 @@ export const ProfileDossierModal: React.FC<ProfileDossierModalProps> = ({ onClos
         <div className="p-5 flex-1 overflow-y-auto space-y-5">
           {/* Main Profile Info */}
           <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 bg-[#121218] p-4 rounded-lg border border-neutral-800/80">
-            <div className="w-16 h-16 bg-neutral-900 border border-neutral-700/60 rounded-lg flex items-center justify-center text-red-500 shrink-0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-10 h-10">
-                <path d="M12 2C7 2 4 6 4 11v4c0 3 2.5 6 8 7 5.5-1 8-4 8-7v-4c0-5-3-9-8-9z" />
-                <path d="M8 10h8" strokeWidth="2" strokeLinecap="round" />
-                <path d="M12 10v7" strokeWidth="1.5" />
-              </svg>
+            <div className="w-16 h-16 bg-red-950/40 border border-red-600/50 rounded-lg flex items-center justify-center text-red-500 shrink-0 shadow-[0_0_16px_rgba(220,38,38,0.15)]">
+              <VenetianMask className="w-8 h-8" />
             </div>
 
             <div className="flex-1 text-center sm:text-left space-y-2 w-full">

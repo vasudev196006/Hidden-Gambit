@@ -1,6 +1,6 @@
 import React from "react";
 import { Play, SlidersHorizontal } from "lucide-react";
-import { FaDiscord, FaXTwitter, FaGithub } from "react-icons/fa6";
+import { FaLinkedin, FaXTwitter, FaGithub } from "react-icons/fa6";
 
 export type NavTab = "PLAY" | "LOBBY" | "SETTINGS";
 
@@ -76,33 +76,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="flex flex-col space-y-4 pt-3 border-t border-neutral-800/40">
         {/* Community Social Links */}
         <div className="flex items-center justify-around px-1 text-neutral-400">
-          <a
-            href="https://discord.com"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Discord"
-            className="hover:text-red-500 transition-colors p-1.5"
+          <button
+            type="button"
+            onClick={() => window.open("https://www.linkedin.com/in/s-vasudev-b299ab337/", "_blank", "noopener,noreferrer")}
+            aria-label="LinkedIn"
+            className="hover:text-red-500 transition-colors p-1.5 cursor-pointer"
           >
-            <FaDiscord className="w-5 h-5" />
-          </a>
-          <a
-            href="https://x.com"
-            target="_blank"
-            rel="noreferrer"
+            <FaLinkedin className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => window.open("https://x.com", "_blank", "noopener,noreferrer")}
             aria-label="Twitter X"
-            className="hover:text-red-500 transition-colors p-1.5"
+            className="hover:text-red-500 transition-colors p-1.5 cursor-pointer"
           >
             <FaXTwitter className="w-5 h-5" />
-          </a>
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noreferrer"
+          </button>
+          <button
+            type="button"
+            onClick={() => window.open("https://github.com/vasudev196006", "_blank", "noopener,noreferrer")}
             aria-label="GitHub"
-            className="hover:text-red-500 transition-colors p-1.5"
+            className="hover:text-red-500 transition-colors p-1.5 cursor-pointer"
           >
             <FaGithub className="w-5 h-5" />
-          </a>
+          </button>
         </div>
       </div>
     </aside>

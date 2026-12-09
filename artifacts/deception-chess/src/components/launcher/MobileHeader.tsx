@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { FaDiscord, FaXTwitter, FaGithub } from "react-icons/fa6";
+import { FaLinkedin, FaXTwitter, FaGithub } from "react-icons/fa6";
 import { NavTab } from "./Sidebar";
 
 interface MobileHeaderProps {
@@ -32,33 +32,30 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
 
           {/* Social Icons right next to 3-bar menu button */}
           <div className="flex items-center space-x-1 pl-1 text-neutral-400">
-            <a
-              href="https://discord.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Discord"
-              className="hover:text-red-500 transition-colors p-1"
+            <button
+              type="button"
+              onClick={() => window.open("https://www.linkedin.com/in/s-vasudev-b299ab337/", "_blank", "noopener,noreferrer")}
+              aria-label="LinkedIn"
+              className="hover:text-red-500 transition-colors p-1 cursor-pointer"
             >
-              <FaDiscord className="w-4 h-4" />
-            </a>
-            <a
-              href="https://x.com"
-              target="_blank"
-              rel="noreferrer"
+              <FaLinkedin className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => window.open("https://x.com", "_blank", "noopener,noreferrer")}
               aria-label="Twitter X"
-              className="hover:text-red-500 transition-colors p-1"
+              className="hover:text-red-500 transition-colors p-1 cursor-pointer"
             >
               <FaXTwitter className="w-4 h-4" />
-            </a>
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noreferrer"
+            </button>
+            <button
+              type="button"
+              onClick={() => window.open("https://github.com/vasudev196006", "_blank", "noopener,noreferrer")}
               aria-label="GitHub"
-              className="hover:text-red-500 transition-colors p-1"
+              className="hover:text-red-500 transition-colors p-1 cursor-pointer"
             >
               <FaGithub className="w-4 h-4" />
-            </a>
+            </button>
           </div>
         </div>
       </header>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ChevronDown, User } from "lucide-react";
+import { ChevronDown, VenetianMask, UserRound } from "lucide-react";
 import { getStoredProfile, PlayerProfile } from "@/lib/playerProfile";
 
 interface TopHUDProps {
@@ -34,7 +34,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({ onOpenProfile }) => {
           className="flex items-center space-x-1.5 bg-[#0a0a0e]/90 border border-neutral-800/80 hover:border-red-600/60 p-1 pl-1.5 rounded-full text-neutral-300 hover:text-white transition-colors cursor-pointer"
         >
           <div className="w-7 h-7 bg-red-950 border border-red-600/80 rounded-full flex items-center justify-center text-red-400 shadow-inner">
-            <User className="w-4 h-4" />
+            <VenetianMask className="w-4 h-4" />
           </div>
           <span className="font-tech font-bold text-xs text-neutral-200 px-1 max-w-[100px] truncate">
             {profile.name}
@@ -64,7 +64,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({ onOpenProfile }) => {
                 }}
                 className="w-full text-left px-2 py-1.5 rounded hover:bg-red-950/40 text-xs font-tech text-neutral-300 hover:text-white flex items-center cursor-pointer"
               >
-                <User className="w-3.5 h-3.5 mr-2 text-red-500" /> View Profile & Account
+                <UserRound className="w-3.5 h-3.5 mr-2 text-red-500" /> View Profile & Account
               </button>
             </div>
           </div>
