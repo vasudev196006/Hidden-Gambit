@@ -1,5 +1,5 @@
 import React from "react";
-import { Swords, Settings } from "lucide-react";
+import { Play, SlidersHorizontal } from "lucide-react";
 import { FaDiscord, FaXTwitter, FaGithub } from "react-icons/fa6";
 
 export type NavTab = "PLAY" | "LOBBY" | "SETTINGS";
@@ -41,9 +41,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 : "bg-[#0c0c10] hover:bg-[#121218] border border-neutral-800/80 hover:border-neutral-700 text-neutral-400 hover:text-neutral-200"
             }`}
           >
-            <Swords
+            <Play
               className={`w-4 h-4 shrink-0 transition-colors duration-150 ${
-                activeTab === "PLAY" ? "text-red-500" : "text-neutral-500 group-hover:text-neutral-300"
+                activeTab === "PLAY" ? "text-red-500 fill-red-500/20" : "text-neutral-500 group-hover:text-neutral-300"
               }`}
             />
             <span className="font-tech font-bold tracking-wider text-xs uppercase">
@@ -60,7 +60,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 : "bg-[#0c0c10] hover:bg-[#121218] border border-neutral-800/80 hover:border-neutral-700 text-neutral-400 hover:text-neutral-200"
             }`}
           >
-            <Settings
+            <SlidersHorizontal
               className={`w-4 h-4 shrink-0 transition-colors duration-150 ${
                 activeTab === "SETTINGS" ? "text-red-500" : "text-neutral-500 group-hover:text-neutral-300"
               }`}

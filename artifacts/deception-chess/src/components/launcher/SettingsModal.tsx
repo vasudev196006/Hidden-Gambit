@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, Settings, CheckCircle2, Palette } from "lucide-react";
+import { X, SlidersHorizontal, CheckCircle2, Palette } from "lucide-react";
 import { BOARD_THEMES, getStoredTheme, setStoredTheme, BoardTheme } from "@/lib/boardTheme";
 
 interface SettingsModalProps {
@@ -20,7 +20,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
         {/* Modal Header */}
         <div className="p-4 bg-[#111116] border-b border-neutral-800/80 flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
-            <Settings className="w-5 h-5 text-red-500" />
+            <SlidersHorizontal className="w-5 h-5 text-red-500" />
             <h2 className="font-tech font-bold text-base text-neutral-100 uppercase tracking-widest">
               SETTINGS & CUSTOMIZATION
             </h2>

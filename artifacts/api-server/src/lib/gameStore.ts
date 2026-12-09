@@ -70,6 +70,7 @@ export async function createGameRecord(gameData: {
   whitePlayerId: string;
   whitePlayerName: string;
   status: string;
+  timeControl?: string;
 }): Promise<Game> {
   const newGame: Game = {
     id: gameData.id,
@@ -94,6 +95,11 @@ export async function createGameRecord(gameData: {
     penaltyTargetColor: null,
     moveCount: 0,
     moveHistory: [],
+    timeControl: gameData.timeControl || "none",
+    whiteTimeMs: null,
+    blackTimeMs: null,
+    turnStartedAt: null,
+    rematchRequestedBy: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -108,6 +114,7 @@ export async function createGameRecord(gameData: {
         whitePlayerId: gameData.whitePlayerId,
         whitePlayerName: gameData.whitePlayerName,
         status: gameData.status as any,
+        timeControl: gameData.timeControl || "none",
       })
       .returning();
 

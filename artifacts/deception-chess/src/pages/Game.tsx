@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Loader2, AlertTriangle, Shield, Swords, ArrowLeft,
   Zap, Search, ChevronRight, X, Copy, CheckCircle2,
-  Volume2, VolumeX, Settings,
+  Volume2, VolumeX, SlidersHorizontal,
 } from "lucide-react";
 import { soundManager } from "@/lib/soundEffects";
 import { getStoredTheme, BoardTheme } from "@/lib/boardTheme";
@@ -818,7 +818,7 @@ export default function Game() {
                   Knight Jump (L-shape)
                 </Button>
                 <Button onClick={() => pickMoveType("bishop")} variant="outline" className="font-mono" data-testid="btn-bishop-move">
-                  Bishop Step (1 diagonal)
+                  Bishop Slide (Diagonal)
                 </Button>
               </div>
               <Button variant="ghost" size="sm" className="mt-4 text-muted-foreground" onClick={cancelImpostor}>
@@ -915,7 +915,7 @@ export default function Game() {
               className="h-9 w-9 border-border text-muted-foreground hover:text-foreground"
               title="Board Settings & Colors"
             >
-              <Settings className="h-4 w-4 text-red-500" />
+              <SlidersHorizontal className="h-4 w-4 text-red-500" />
             </Button>
 
             <img 
@@ -1037,7 +1037,7 @@ export default function Game() {
                         : (gameState.status === "selecting" || gameState.status === "waiting")
                           ? <span className="text-yellow-500 font-bold">Not Selected</span>
                           : <span className="text-red-400 font-bold">Captured</span>
-                      : <span className="text-green-500 font-bold">Active</span>
+                      : hasImpostorLeftStartingRank ? <span className="text-green-500 font-bold">Ready</span> : <span className="text-amber-400 font-medium">Dormant ({gameState.myImpostorSquare})</span>
                   : gameState.blackImpostorUsed
                     ? <span className="text-muted-foreground">Burned</span>
                     : !gameState.myImpostorSquare
@@ -1046,7 +1046,7 @@ export default function Game() {
                         : (gameState.status === "selecting" || gameState.status === "waiting")
                           ? <span className="text-yellow-500 font-bold">Not Selected</span>
                           : <span className="text-red-400 font-bold">Captured</span>
-                      : <span className="text-green-500 font-bold">Active</span>}
+                      : hasImpostorLeftStartingRank ? <span className="text-green-500 font-bold">Ready</span> : <span className="text-amber-400 font-medium">Dormant ({gameState.myImpostorSquare})</span>}
               </span>
             </div>
             <div className="flex justify-between items-center">
@@ -1107,6 +1107,11 @@ export default function Game() {
                 <Zap className="mr-2 h-4 w-4" />
                 {impostorPhase !== "idle" ? "Activating..." : "Activate Impostor"}
               </Button>
+              {isMyTurn && gameState.myImpostorSquare && !hasImpostorLeftStartingRank && (
+                <p className="text-[11px] text-muted-foreground text-center font-mono">
+                  Unlocks once opponent moves this pawn ({gameState.myImpostorSquare}) off starting rank.
+                </p>
+              )}
 
               <Button
                 className="w-full font-mono text-sm"

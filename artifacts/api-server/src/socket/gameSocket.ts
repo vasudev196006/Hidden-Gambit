@@ -308,6 +308,7 @@ export function registerGameSocket(io: SocketServer): void {
       game.fen = newFen;
       game.turn = game.turn === "white" ? "black" : "white";
       game.moveCount += 1;
+      deductTurnClock(game);
 
       // Track secured pawn locations after impostor move
       game.securedSquares = trackSecuredPawns(
