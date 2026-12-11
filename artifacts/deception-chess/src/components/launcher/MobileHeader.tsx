@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { FaLinkedin, FaXTwitter, FaGithub } from "react-icons/fa6";
+import { FaLinkedin, FaGithub } from "react-icons/fa6";
+import { SiGmail } from "react-icons/si";
 import { NavTab } from "./Sidebar";
 
 interface MobileHeaderProps {
@@ -42,11 +43,11 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => window.open("https://x.com", "_blank", "noopener,noreferrer")}
-              aria-label="Twitter X"
+              onClick={() => { window.location.href = "mailto:vasudev00010@gmail.com"; }}
+              aria-label="Gmail"
               className="hover:text-red-500 transition-colors p-1 cursor-pointer"
             >
-              <FaXTwitter className="w-4 h-4" />
+              <SiGmail className="w-4 h-4" />
             </button>
             <button
               type="button"

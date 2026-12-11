@@ -1,6 +1,7 @@
 import React from "react";
 import { Play, SlidersHorizontal } from "lucide-react";
-import { FaLinkedin, FaXTwitter, FaGithub } from "react-icons/fa6";
+import { FaLinkedin, FaGithub } from "react-icons/fa6";
+import { SiGmail } from "react-icons/si";
 
 export type NavTab = "PLAY" | "LOBBY" | "SETTINGS";
 
@@ -86,11 +87,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => window.open("https://x.com", "_blank", "noopener,noreferrer")}
-            aria-label="Twitter X"
+            onClick={() => { window.location.href = "mailto:vasudev00010@gmail.com"; }}
+            aria-label="Gmail"
             className="hover:text-red-500 transition-colors p-1.5 cursor-pointer"
           >
-            <FaXTwitter className="w-5 h-5" />
+            <SiGmail className="w-5 h-5" />
           </button>
           <button
             type="button"
