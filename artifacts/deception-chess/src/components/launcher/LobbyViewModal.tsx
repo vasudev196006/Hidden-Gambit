@@ -167,8 +167,8 @@ export const LobbyViewModal: React.FC<LobbyViewModalProps> = ({ onClose }) => {
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 onKeyDown={(e) => e.key === "Enter" && handleJoinGameByCode()}
-                placeholder="ENTER 6-CHAR CODE (e.g. H6B2XT)"
-                maxLength={6}
+                placeholder="ENTER 8-CHAR CODE (e.g. H6B2XT9K)"
+                maxLength={12}
                 className="w-full bg-[#08080a] border border-neutral-800 focus:border-red-500/80 px-3.5 py-2.5 rounded-md font-mono text-sm tracking-widest text-red-400 placeholder:text-neutral-600 uppercase focus:outline-none transition-colors"
               />
 
