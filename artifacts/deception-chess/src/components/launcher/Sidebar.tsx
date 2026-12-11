@@ -25,8 +25,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Sidebar Logo Container */}
         <div className="flex flex-col items-center justify-center pt-2 pb-1">
           <img
-            src="/logo_transparent.png"
+            src="/logo_transparent.webp"
             alt="Hidden Gambit"
+            decoding="async"
             className="h-28 w-auto object-contain cursor-pointer"
             onClick={() => onSelectTab("LOBBY")}
           />

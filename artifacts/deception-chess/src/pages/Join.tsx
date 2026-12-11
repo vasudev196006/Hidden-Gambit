@@ -42,8 +42,9 @@ export default function Join() {
       <div className="max-w-sm w-full space-y-6">
         <div className="text-center flex flex-col items-center">
           <img 
-            src="/logo_transparent.png" 
+            src="/logo_transparent.webp" 
             alt="Hidden Gambit Logo" 
+            decoding="async"
             className="h-36 w-auto object-contain mb-3"
           />
           <p className="text-muted-foreground">You've been invited to a chess match.</p>

@@ -66,7 +66,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col animate-in fade-in duration-200">
           <div className="p-4 flex items-center justify-between border-b border-neutral-800">
             <div className="flex items-center space-x-2">
-              <img src="/logo_transparent.png" alt="Logo" className="h-8 w-auto object-contain" />
+              <img src="/logo_transparent.webp" alt="Logo" decoding="async" className="h-8 w-auto object-contain" />
               <span className="font-display font-bold text-base text-neutral-100 uppercase">
                 HIDDEN <span className="text-red-600">GAMBIT</span>
               </span>

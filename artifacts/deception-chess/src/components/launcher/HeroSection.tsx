@@ -17,8 +17,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onPlayClick }) => {
     >
       {/* HIDDEN GAMBIT Title Logo Image */}
       <img
-        src="/text.png"
+        src="/text.webp"
         alt="HIDDEN GAMBIT"
+        decoding="async"
+        fetchPriority="high"
         className="w-[280px] sm:w-[360px] md:w-[420px] h-auto object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.95)]"
       />
 

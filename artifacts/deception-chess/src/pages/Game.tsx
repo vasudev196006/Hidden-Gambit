@@ -919,8 +919,9 @@ export default function Game() {
             </Button>
 
             <img 
-              src="/logo_transparent.png" 
+              src="/logo_transparent.webp" 
               alt="Hidden Gambit Logo" 
+              decoding="async"
               className="h-10 w-auto object-contain cursor-pointer drop-shadow-[0_2px_10px_rgba(220,38,38,0.4)]"
               onClick={() => setLocation("/")}
             />
